@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добротворский (shrxq) — Официальная карточка</title>
+    <!-- Иконка сайта (Favicon) -->
+    <link rel="icon" type="image/webp" href="./img/logo.webp">
+    <link rel="apple-touch-icon" href="./img/logo.webp">
+    <!-- Open Graph / Превью для Telegram и ВК -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Добротворский — Независимый артист">
+    <meta property="og:description" content="Я живу, чтобы спасти — не для того, чтобы спасаться. Инди / Гранж.">
+    <meta property="og:image" content="./img/avatar.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Добротворский — Независимый артист">
+    <meta name="twitter:description" content="Я живу, чтобы спасти — не для того, чтобы спасаться.">
+    <meta name="twitter:image" content="./img/avatar.webp">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, JetBrains Mono & Oswald -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-dark: #070709;
+            --bg-panel: #101013;
+            --accent: #7f9cb5; /* Холодный стальной */
+            --accent-glow: rgba(127, 156, 181, 0.28);
+            --accent-soft: rgba(127, 156, 181, 0.12);
+            --text-main: #e4e4e7;
+            --text-muted: #8a8a93;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding-bottom: 120px;
+        }
+
+        .font-display {
+            font-family: 'Oswald', sans-serif;
+            letter-spacing: 0.03em;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+            opacity: 0.055;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(circle at center, transparent 32%, rgba(0, 0, 0, 0.88) 100%);
+        }
+
+        .ambient-fog {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(135px);
+            opacity: 0.14;
+            pointer-events: none;
+            z-index: 0;
+            transition: background 0.5s ease;
+        }
+
+        .glass-panel {
+            background: rgba(16, 16, 19, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.075);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .glass-btn {
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: all 0.25s ease;
+        }
+
+        .glass-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px -8px var(--accent-glow);
+        }
+
+        .accent-text {
+            color: var(--accent);
+            transition: color 0.35s ease;
+        }
+
+        .accent-bg {
+            background-color: var(--accent);
+            transition: background-color 0.35s ease;
+        }
+
+        .avatar-frame {
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 32px rgba(0, 0, 0, 0.9);
+            transition: box-shadow 0.35s ease;
+        }
+
+        .avatar-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            box-shadow: inset 0 0 26px 8px rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+        }
+
+        .avatar-playing {
+            box-shadow: 0 0 0 1px var(--accent), 0 0 var(--beat-blur, 32px) rgba(127, 156, 181, var(--beat-alpha, 0.35));
+            transition: box-shadow 0.08s ease-out;
+        }
+
+        @keyframes subtle-glitch {
+            0%, 96%, 100% { transform: translate(0, 0); opacity: 1; }
+            97% { transform: translate(-2px, 1px); opacity: 0.9; }
+            98% { transform: translate(2px, -1px); opacity: 0.94; }
+            99% { transform: translate(-1px, 0); opacity: 0.96; }
+        }
+
+        .glitch-hover:hover {
+            animation: subtle-glitch 1.8s infinite;
+        }
+
+        .tracklist-content {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: -1px;
+            right: -1px;
+            z-index: 30;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: rgba(16, 16, 19, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 1rem;
+            padding: 0 0.75rem;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+            transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, padding 0.25s ease;
+        }
+
+        .tracklist-content.open {
+            max-height: 420px;
+            overflow-y: auto;
+            opacity: 1;
+            pointer-events: auto;
+            padding: 0.75rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: rgba(255, 255, 255, 0.14);
+            height: 3px;
+            border-radius: 999px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 11px;
+            height: 11px;
+            border-radius: 2px;
+            background: var(--accent);
+            cursor: pointer;
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #070709; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    </style>
+</head>
+<body class="antialiased selection:bg-zinc-700 selection:text-white">
+    <div class="noise-overlay"></div>
+    <div class="vignette"></div>
+    <div class="ambient-fog w-[480px] h-[480px] -top-24 -left-24" style="background: var(--accent);"></div>
+    <div class="ambient-fog w-[420px] h-[420px] bottom-24 -right-24" style="background: #3f3f46;"></div>
+
+    <main class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 space-y-6">
+        <!-- 1. HERO-СЕКЦИЯ -->
+        <section class="glass-panel rounded-2xl overflow-hidden relative min-h-[260px] flex items-center">
+
+            <div class="absolute inset-0 bg-gradient-to-r from-[#070709]/95 via-[#070709]/80 to-[#070709]/65 pointer-events-none"></div>
+
+            <div class="relative z-10 w-full p-6 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 text-center sm:text-left">
+                <div id="avatar-box" class="avatar-frame glitch-hover w-44 h-44 sm:w-56 sm:h-56 md:w-60 md:h-60 shrink-0 rounded-2xl bg-[#0e0e11] border border-white/15 flex items-center justify-center cursor-pointer select-none group/av" title="Нажми или свайпни, чтобы переключить фото">
+                    <img id="avatar-img" src="./img/avatar.webp" alt="Добротворский"
+                         onerror="this.style.display='none'; document.getElementById('avatar-fallback').style.display='flex';"
+                         class="w-full h-full object-cover transition-opacity duration-300">
+                    <div id="avatar-fallback" class="hidden w-full h-full flex-col items-center justify-center text-zinc-400 font-mono-code text-xs tracking-widest bg-zinc-950">
+                        <i data-lucide="user" class="w-8 h-8 mb-1 text-zinc-600"></i>
+                        SHRXQ
+                    </div>
+                    <!-- Точки-индикаторы свайпа -->
+                    <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10 pointer-events-none">
+                        <span id="av-dot-0" class="w-3.5 h-1 rounded-full bg-white/90 transition-all duration-300"></span>
+                        <span id="av-dot-1" class="w-1.5 h-1 rounded-full bg-white/35 transition-all duration-300"></span>
+                    </div>
+                </div>
+
+                <div class="flex-1 flex flex-col justify-center">
+                    <div class="inline-flex items-center justify-center sm:justify-start gap-2 text-[11px] font-mono-code uppercase tracking-[0.2em] text-zinc-400 mb-2">
+                        <span class="w-1.5 h-1.5 rounded-full accent-bg animate-pulse"></span>
+                        <span>Независимый артист • Инди / Гранж</span>
+                    </div>
+
+                    <h1 id="artist-name" class="font-display text-4xl sm:text-5xl font-bold uppercase text-white leading-none mb-2">
+                        Добротворский
+                    </h1>
+                    <div id="artist-alias" class="font-mono-code text-xs sm:text-sm accent-text tracking-widest mb-4">
+                        @shrxq / dobrotvorskiymusic
+                    </div>
+
+                    <p id="artist-tagline" class="text-sm sm:text-base text-zinc-300/90 leading-relaxed max-w-xl mb-6">
+                        Я живу, чтобы спасти — не для того, чтобы спасаться.
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                        <a href="https://music.yandex.ru/artist/25162218" target="_blank" rel="noopener noreferrer" class="glass-btn px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-100 flex items-center gap-2">
+                            <i data-lucide="disc-3" class="w-4 h-4 accent-text"></i>
+                            Яндекс Музыка
+                        </a>
+                        <a href="https://vk.ru/shrxq" target="_blank" rel="noopener noreferrer" class="glass-btn px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-100 flex items-center gap-2">
+                            <i data-lucide="users" class="w-4 h-4 accent-text"></i>
+                            ВКонтакте
+                        </a>
+                        <a href="https://t.me/dobrotvorskiymusic" target="_blank" rel="noopener noreferrer" class="glass-btn px-4 py-2.5 rounded-lg text-xs sm:text-sm font-medium text-zinc-100 flex items-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4 accent-text"></i>
+                            Telegram
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. ДИСКОГРАФИЯ -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+                <div>
+                    <h2 class="font-display text-2xl sm:text-3xl uppercase text-white tracking-wide">Дискография</h2>
+                    <p class="text-xs font-mono-code text-zinc-500">Слушайте треки прямо в карточках</p>
+                </div>
+                <span class="text-xs font-mono-code text-zinc-500">Избранные релизы</span>
+            </div>
+
+            <div id="discography-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start"></div>
+
+            <a href="https://music.yandex.ru/artist/25162218" target="_blank" rel="noopener noreferrer" class="glass-panel glass-btn w-full py-3.5 px-5 rounded-2xl flex items-center justify-center gap-2.5 text-xs sm:text-sm font-mono-code text-zinc-200 hover:text-white group">
+                <i data-lucide="disc-3" class="w-4 h-4 accent-text"></i>
+                <span>Слушать все релизы на Яндекс Музыке</span>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors"></i>
+            </a>
+        </section>
+
+        <!-- 2.5. МИНИ-ГАЛЕРЕЯ ВЕРТИКАЛЬНЫХ ВИДЕО -->
+        <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+                <div>
+                    <h2 class="font-display text-2xl sm:text-3xl uppercase text-white tracking-wide">Визуал</h2>
+                    <p class="text-xs font-mono-code text-zinc-500">Короткие вертикальные видео и тизеры</p>
+                </div>
+                
+            </div>
+
+            <div id="video-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- 3. ПЛОЩАДКИ -->
+        <section class="pt-6 border-t border-white/10 space-y-4">
+            <div class="px-1">
+                <h2 class="font-display text-2xl sm:text-3xl uppercase text-white tracking-wide">Площадки</h2>
+                <p class="text-xs font-mono-code text-zinc-500">Стриминги и соцсети</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <a href="https://music.yandex.ru/artist/25162218" target="_blank" rel="noopener noreferrer" class="glass-panel glass-btn rounded-2xl p-5 flex items-center justify-between group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center accent-text">
+                        <i data-lucide="radio" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-white text-sm">Яндекс Музыка</div>
+                        <div class="text-[11px] font-mono-code text-zinc-400">Слушать все релизы</div>
+                    </div>
+                </div>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors"></i>
+            </a>
+
+            <a href="https://vk.ru/shrxq" target="_blank" rel="noopener noreferrer" class="glass-panel glass-btn rounded-2xl p-5 flex items-center justify-between group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center accent-text">
+                        <i data-lucide="message-square" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-white text-sm">ВКонтакте</div>
+                        <div class="text-[11px] font-mono-code text-zinc-400">vk.ru/shrxq</div>
+                    </div>
+                </div>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors"></i>
+            </a>
+
+            <a href="https://t.me/dobrotvorskiymusic" target="_blank" rel="noopener noreferrer" class="glass-panel glass-btn rounded-2xl p-5 flex items-center justify-between group">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center accent-text">
+                        <i data-lucide="send" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-white text-sm">Telegram-канал</div>
+                        <div class="text-[11px] font-mono-code text-zinc-400">@dobrotvorskiymusic</div>
+                    </div>
+                </div>
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors"></i>
+            </a>
+            </div>
+        </section>
+
+        <!-- Букинг -->
+        <section class="glass-panel rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h3 class="font-display text-xl uppercase text-white tracking-wide mb-1">Букинг и сотрудничество</h3>
+                <p class="text-xs sm:text-sm text-zinc-400">По вопросам концертов, фитов и пресс-материалов — пишите в Telegram или ВК.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 shrink-0">
+                <button onclick="copyContact()" class="glass-btn px-4 py-2.5 rounded-lg text-xs font-mono-code text-zinc-200 flex items-center gap-2 cursor-pointer">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 accent-text"></i>
+                    Скопировать контакт
+                </button>
+                <a href="https://t.me/dobrotvorskiymusic" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-lg text-xs font-semibold text-zinc-950 accent-bg hover:brightness-110 transition-all flex items-center gap-2">
+                    <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    Написать в ТГ
+                </a>
+            </div>
+        </section>
+
+        <footer class="text-center pt-2 pb-4 text-[11px] font-mono-code text-zinc-600">
+            © 2026 Добротворский • Нижний Новгород
+        </footer>
+    </main>
+
+    <!-- 4. НИЖНИЙ АУДИОПЛЕЕР -->
+    <div class="fixed bottom-0 left-0 right-0 z-40 glass-panel border-t border-white/10 px-4 py-2.5 sm:py-3">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+            <div class="flex items-center justify-between w-full sm:w-auto gap-3">
+                <div class="flex items-center gap-2">
+                    <button onclick="prevTrack()" class="glass-btn w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 cursor-pointer" title="Предыдущий трек">
+                        <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="togglePlay()" class="w-10 h-10 rounded-lg accent-bg text-zinc-950 flex items-center justify-center hover:brightness-110 transition-all cursor-pointer" title="Играть / Пауза">
+                        <i data-lucide="play" class="w-4 h-4 ml-0.5" id="play-icon"></i>
+                    </button>
+                    <button onclick="nextTrack()" class="glass-btn w-8 h-8 rounded-lg flex items-center justify-center text-zinc-300 cursor-pointer" title="Следующий трек">
+                        <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <div class="min-w-0 flex-1 sm:w-52">
+                    <div id="player-title" class="text-xs sm:text-sm font-medium text-white truncate">мне тяжело</div>
+                    <div class="flex items-center gap-1.5 text-[10px] font-mono-code text-zinc-400 truncate">
+                        <span id="player-release">мне тяжело (Сингл)</span>
+                    </div>
+                </div>
+
+                <div class="text-[11px] font-mono-code text-zinc-400 sm:hidden">
+                    <span id="time-curr-mob">0:00</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3 w-full flex-1">
+                <div class="w-20 sm:w-28 h-8 rounded bg-black/45 border border-white/5 px-1 flex items-center shrink-0">
+                    <canvas id="visualizer" class="w-full h-full"></canvas>
+                </div>
+
+                <div class="flex-1 flex flex-col gap-1">
+                    <input type="range" id="progress-bar" min="0" max="100" value="0" step="0.1" class="w-full cursor-pointer">
+                    <div class="hidden sm:flex justify-between text-[10px] font-mono-code text-zinc-500">
+                        <span id="time-current">0:00</span>
+                        <span id="time-total">0:00</span>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center gap-1.5 w-24 shrink-0">
+                    <i data-lucide="volume-2" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    <input type="range" id="volume-bar" min="0" max="1" step="0.01" value="0.7" class="w-full cursor-pointer">
+                </div>
+                <a href="https://music.yandex.ru/artist/25162218" target="_blank" rel="noopener noreferrer" title="Открыть в Яндекс Музыке" class="glass-btn px-2.5 py-1.5 rounded-lg text-[11px] font-mono-code text-zinc-300 flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5 accent-text"></i>
+                    <span class="hidden sm:inline">Я.Музыка</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[70] glass-panel px-4 py-2.5 rounded-lg text-xs font-mono-code text-white flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 -translate-y-2 border border-white/15">
+        <i data-lucide="info" class="w-3.5 h-3.5 accent-text"></i>
+        <span id="toast-msg">Уведомление</span>
+    </div>
+
+    <script>
+        const YANDEX_URL = "https://music.yandex.ru/artist/25162218";
+        const TG_URL = "https://t.me/dobrotvorskiymusic";
+
+        const RELEASES = [
+            {
+                id: "lu-bov",
+                title: "лю-бовь",
+                type: "Альбом",
+                date: "2026",
+                cover: "",
+                isMystery: true,
+                tracks: []
+            },
+            {
+                id: "mne-tyazhelo",
+                title: "мне тяжело",
+                url: "https://music.yandex.ru/album/41919768",
+                type: "Сингл",
+                date: "2026",
+                cover: "./img/mne-tyazhelo.webp",
+                tracks: [
+                    { title: "мне тяжело", src: "./audio/mne-tyazhelo.mp3" }
+                ]
+            },
+            {
+                id: "otchestvodinochestvo",
+                title: "отчестводиночество",
+                url: "https://music.yandex.ru/album/41123306",
+                type: "Альбом",
+                date: "2026",
+                cover: "./img/otchestvodinochestvoCover.webp",
+                tracks: [
+                    { title: "не поменять", src: "./audio/1.mp3" },
+                    { title: "эфемер", src: "./audio/2.mp3" },
+                    { title: "пятьдесят", src: "./audio/3.mp3" },
+                    { title: "незабываем", src: "./audio/4.mp3" },
+                    { title: "некому (Skit)", src: "./audio/5.mp3" },
+                    { title: "твоя кофточка", src: "./audio/6.mp3" },
+                    { title: "дом", src: "./audio/7.mp3" },
+                    { title: "ясные дни", src: "./audio/8.mp3" },
+                    { title: "я знаю", src: "./audio/9.mp3" },
+                    { title: "ребенок, утонувший под волной", src: "./audio/10.mp3" }
+                ]
+            },
+            {
+                id: "vtoraya-zhizn",
+                title: "Вторая жизнь",
+                url: "https://music.yandex.ru/album/39990759",
+                type: "Сингл",
+                date: "2025",
+                cover: "./img/vtoraya-zhizn.webp",
+                tracks: [
+                    { title: "Вторая жизнь", src: "./audio/vtoraya-zhizn.mp3" }
+                ]
+            }
+        ];
+
+        const PLAYLIST = [];
+        RELEASES.forEach((rel) => {
+            rel.tracks.forEach((tr) => {
+                PLAYLIST.push({
+                    releaseId: rel.id,
+                    title: tr.title,
+                    release: `${rel.title} (${rel.type})`,
+                    src: tr.src
+                });
+            });
+        });
+
+        const audio = new Audio();
+        audio.preload = "metadata";
+        audio.volume = 0.7;
+
+        // Web Audio API для реального анализа частот и басов
+        let audioCtx = null;
+        let analyser = null;
+        let sourceNode = null;
+        let dataArray = null;
+        let webAudioReady = false;
+
+        function initWebAudio() {
+            if (webAudioReady) {
+                if (audioCtx && audioCtx.state === "suspended") {
+                    audioCtx.resume().catch(() => {});
+                }
+                return;
+            }
+            if (window.location.protocol === "file:") {
+                return; // На file:// браузеры могут глушить звук через MediaElementSource
+            }
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                audioCtx = new AudioContext();
+                analyser = audioCtx.createAnalyser();
+                analyser.fftSize = 128;
+                analyser.smoothingTimeConstant = 0.75;
+                sourceNode = audioCtx.createMediaElementSource(audio);
+                sourceNode.connect(analyser);
+                analyser.connect(audioCtx.destination);
+                dataArray = new Uint8Array(analyser.frequencyBinCount);
+                webAudioReady = true;
+                if (audioCtx.state === "suspended") {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (e) {
+                webAudioReady = false;
+            }
+        }
+
+        let currentTrackIndex = PLAYLIST.findIndex(p => p.releaseId === "mne-tyazhelo");
+        if (currentTrackIndex < 0) currentTrackIndex = 0;
+        let isPlaying = false;
+        let openReleases = new Set();
+
+        function safeCreateIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === "function") {
+                window.lucide.createIcons();
+            }
+        }
+
+        function renderDiscography() {
+            const grid = document.getElementById("discography-grid");
+            if (!grid) return;
+
+            grid.innerHTML = RELEASES.map((rel) => {
+                const isOpen = openReleases.has(rel.id);
+                const hasTracks = rel.tracks.length > 0;
+                const firstTrackIdx = PLAYLIST.findIndex(p => p.releaseId === rel.id);
+                const isRelPlaying = isPlaying && PLAYLIST[currentTrackIndex]?.releaseId === rel.id;
+
+                const trackRows = rel.tracks.map((tr, tIdx) => {
+                    const globalIdx = PLAYLIST.findIndex(p => p.releaseId === rel.id && p.title === tr.title);
+                    const isThisActive = globalIdx === currentTrackIndex;
+                    const isThisPlaying = isThisActive && isPlaying;
+                    const num = tIdx + 1 < 10 ? "0" + (tIdx + 1) : String(tIdx + 1);
+
+                    return `
+                        <div class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-md ${isThisActive ? 'bg-white/10 text-white' : 'hover:bg-white/5 text-zinc-300'} transition-colors group">
+                            <button onclick="event.stopPropagation(); playSpecificTrack(${globalIdx})" class="flex-1 flex items-center gap-2.5 text-left text-xs min-w-0 cursor-pointer">
+                                <span class="font-mono-code text-[10px] text-zinc-500 w-4 shrink-0">${num}</span>
+                                <span class="truncate ${isThisActive ? 'font-medium text-white' : 'group-hover:text-white'}">${tr.title}</span>
+                            </button>
+                            <button onclick="event.stopPropagation(); playSpecificTrack(${globalIdx})" title="${isThisPlaying ? 'Пауза' : 'Играть'}" class="p-1 rounded hover:bg-white/10 ${isThisPlaying ? 'accent-text' : 'text-zinc-400 group-hover:text-white'} cursor-pointer shrink-0">
+                                <i data-lucide="${isThisPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    `;
+                }).join("");
+
+                return `
+                    <article class="relative ${isOpen ? 'z-30' : 'z-10'} glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-colors hover:border-white/15 min-h-[186px]">
+                        <div class="flex gap-4 items-center">
+                            <div class="relative w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-xl overflow-hidden border border-white/10 bg-zinc-950 shadow-lg">
+                                ${rel.isMystery ? `
+                                    <div class="w-full h-full flex items-center justify-center relative" style="background: radial-gradient(circle at 50% 45%, rgba(127, 156, 181, 0.14) 0%, #09090c 72%);">
+                                        <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Обложка скоро">
+                                            <rect x="6" y="6" width="88" height="88" rx="10" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+                                            <path d="M40.5 38.5C40.5 33 44.7 29.5 50.2 29.5C55.8 29.5 59.8 32.8 59.8 37.8C59.8 42.3 56.8 44.8 53.3 47.1C50.7 48.8 49.5 50.5 49.5 53.8V56" fill="none" stroke="#c8d6e3" stroke-width="3.2" stroke-linecap="round"/>
+                                            <circle cx="49.5" cy="66.5" r="2.6" fill="#7f9cb5"/>
+                                        </svg>
+                                    </div>
+                                ` : `
+                                    <img src="${rel.cover}" alt="${rel.title}"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                                         class="w-full h-full object-cover">
+                                    <div class="hidden w-full h-full flex-col items-center justify-center p-2 text-center bg-zinc-950">
+                                        <i data-lucide="disc" class="w-6 h-6 text-zinc-600 mb-1"></i>
+                                        <span class="text-[9px] font-mono-code text-zinc-500 leading-tight line-clamp-2">${rel.title}</span>
+                                    </div>
+                                `}
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="text-[10px] font-mono-code uppercase px-2 py-0.5 rounded bg-white/5 border border-white/10 accent-text">${rel.type}</span>
+                                    <span class="text-[10px] font-mono-code text-zinc-500">${rel.date}</span>
+                                </div>
+                                <h3 class="font-display text-xl text-white leading-tight truncate mb-2.5">${rel.title}</h3>
+
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${hasTracks ? `
+                                        <button onclick="playSpecificTrack(${firstTrackIdx})" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-950 accent-bg hover:brightness-110 transition-all flex items-center gap-1.5 cursor-pointer">
+                                            <i data-lucide="${isRelPlaying ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                                            ${isRelPlaying ? 'Пауза' : 'Слушать'}
+                                        </button>
+
+                                    ` : `
+                                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-mono-code text-zinc-400 bg-white/5 border border-white/10">Скоро</span>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+
+                        ${hasTracks ? `
+                            <button onclick="event.stopPropagation(); toggleTracklist('${rel.id}')" class="w-full pt-3 mt-4 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] font-mono-code text-zinc-400 hover:text-white transition-colors cursor-pointer">
+                                <span id="lbl-${rel.id}">${isOpen ? 'Скрыть треклист' : 'Показать треклист (' + rel.tracks.length + ')'}</span>
+                                <i data-lucide="chevron-down" id="chev-${rel.id}" class="w-3.5 h-3.5 transition-transform ${isOpen ? 'rotate-180' : ''}"></i>
+                            </button>
+                            <div id="list-${rel.id}" class="tracklist-content ${isOpen ? 'open' : ''} space-y-0.5">
+                                ${trackRows}
+                                <div class="pt-2.5 flex gap-2">
+                                    <a href="${rel.url || YANDEX_URL}" target="_blank" rel="noopener noreferrer" class="glass-btn flex-1 py-2 rounded-lg text-[11px] font-mono-code text-zinc-200 flex items-center justify-center gap-1.5">
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5 accent-text"></i>
+                                        Яндекс Музыка
+                                    </a>
+                                </div>
+                            </div>
+                        ` : `
+                            <a href="${TG_URL}" target="_blank" rel="noopener noreferrer" class="w-full pt-3 mt-4 border-t border-white/10 flex items-center justify-center gap-1.5 text-[11px] font-mono-code text-zinc-400 hover:text-white transition-colors">
+                                <span>Анонсы и сниппеты в Telegram</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 accent-text"></i>
+                            </a>
+                        `}
+                    </article>
+                `;
+            }).join("");
+
+            safeCreateIcons();
+        }
+
+        function toggleTracklist(id) {
+            const wasOpen = openReleases.has(id);
+            openReleases.clear();
+            if (!wasOpen) {
+                openReleases.add(id);
+            }
+            renderDiscography();
+        }
+
+        function formatTime(sec) {
+            if (!isFinite(sec) || sec < 0) return "0:00";
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? "0" + s : s}`;
+        }
+
+        function updatePlayerUI() {
+            const t = PLAYLIST[currentTrackIndex];
+            if (!t) return;
+            document.getElementById("player-title").textContent = t.title;
+            document.getElementById("player-release").textContent = t.release;
+            document.getElementById("play-icon").setAttribute("data-lucide", isPlaying ? "pause" : "play");
+            document.getElementById("avatar-box").classList.toggle("avatar-playing", isPlaying);
+            renderDiscography();
+        }
+
+        function loadAndPlayTrack(idx) {
+            const t = PLAYLIST[idx];
+            if (!t) return;
+            currentTrackIndex = idx;
+            audio.src = t.src;
+            audio.load();
+            initWebAudio();
+            audio.play().then(() => {
+                isPlaying = true;
+                updatePlayerUI();
+            }).catch(() => {
+                isPlaying = false;
+                updatePlayerUI();
+                showToast(`Не удалось запустить «${t.src}»`);
+            });
+        }
+
+        function playSpecificTrack(idx) {
+            if (idx < 0) return;
+            if (idx === currentTrackIndex && audio.src) {
+                togglePlay();
+                return;
+            }
+            loadAndPlayTrack(idx);
+        }
+
+        function togglePlay() {
+            if (!audio.src) {
+                loadAndPlayTrack(currentTrackIndex);
+                return;
+            }
+            if (isPlaying) {
+                audio.pause();
+                isPlaying = false;
+                updatePlayerUI();
+            } else {
+                initWebAudio();
+                audio.play().then(() => {
+                    isPlaying = true;
+                    updatePlayerUI();
+                }).catch(() => {});
+            }
+        }
+
+        function nextTrack() {
+            loadAndPlayTrack((currentTrackIndex + 1) % PLAYLIST.length);
+        }
+
+        function prevTrack() {
+            loadAndPlayTrack((currentTrackIndex - 1 + PLAYLIST.length) % PLAYLIST.length);
+        }
+
+        audio.addEventListener("timeupdate", () => {
+            const cur = audio.currentTime || 0;
+            const dur = audio.duration || 0;
+            document.getElementById("time-current").textContent = formatTime(cur);
+            document.getElementById("time-curr-mob").textContent = formatTime(cur);
+            document.getElementById("time-total").textContent = formatTime(dur);
+            if (dur > 0) {
+                document.getElementById("progress-bar").value = (cur / dur) * 100;
+            }
+        });
+
+        audio.addEventListener("ended", () => nextTrack());
+
+        document.getElementById("progress-bar").addEventListener("input", (e) => {
+            if (audio.duration > 0) {
+                audio.currentTime = (parseFloat(e.target.value) / 100) * audio.duration;
+            }
+        });
+
+        document.getElementById("volume-bar").addEventListener("input", (e) => {
+            audio.volume = parseFloat(e.target.value);
+        });
+
+        const canvas = document.getElementById("visualizer");
+        const ctx = canvas.getContext("2d");
+
+        function resizeCanvas() {
+            if (!canvas || !canvas.parentElement) return;
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        window.addEventListener("resize", resizeCanvas);
+
+        function drawVisualizer() {
+            requestAnimationFrame(drawVisualizer);
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#7f9cb5";
+            const bars = 16;
+            const bw = (w / bars) - 2;
+
+            let bassEnergy = 0;
+
+            if (isPlaying && webAudioReady && analyser && dataArray) {
+                analyser.getByteFrequencyData(dataArray);
+                // Считаем энергию басов по первым 6 частотным полосам
+                let sum = 0;
+                for (let b = 0; b < 6; b++) {
+                    sum += dataArray[b];
+                }
+                bassEnergy = (sum / 6) / 255;
+
+                for (let i = 0; i < bars; i++) {
+                    const binIdx = Math.min(dataArray.length - 1, Math.floor(i * (dataArray.length * 0.65) / bars));
+                    const v = dataArray[binIdx] / 255;
+                    const bh = Math.max(3, v * (h - 4));
+                    ctx.fillStyle = accent;
+                    ctx.globalAlpha = 0.45 + v * 0.55;
+                    ctx.fillRect(i * (bw + 2) + 1, (h - bh) / 2, bw, bh);
+                }
+            } else {
+                for (let i = 0; i < bars; i++) {
+                    let v = 0.08 + Math.sin(Date.now() * 0.002 + i * 0.5) * 0.04;
+                    if (isPlaying) {
+                        v = 0.25 + Math.abs(Math.sin(Date.now() * 0.006 + i * 0.7)) * 0.6;
+                    }
+                    const bh = Math.max(3, v * (h - 6));
+                    ctx.fillStyle = accent;
+                    ctx.globalAlpha = isPlaying ? 0.9 : 0.35;
+                    ctx.fillRect(i * (bw + 2) + 1, (h - bh) / 2, bw, bh);
+                }
+                if (isPlaying) {
+                    bassEnergy = Math.pow(Math.abs(Math.sin(Date.now() * 0.0045)), 3);
+                }
+            }
+            ctx.globalAlpha = 1;
+
+            const avatarBox = document.getElementById("avatar-box");
+            if (avatarBox) {
+                if (isPlaying) {
+                    const punch = Math.pow(bassEnergy, 1.8);
+                    const blur = 18 + punch * 48;
+                    const alpha = 0.18 + punch * 0.72;
+                    avatarBox.style.setProperty("--beat-blur", `${blur.toFixed(1)}px`);
+                    avatarBox.style.setProperty("--beat-alpha", alpha.toFixed(2));
+                } else {
+                    avatarBox.style.setProperty("--beat-blur", "0px");
+                    avatarBox.style.setProperty("--beat-alpha", "0");
+                }
+            }
+        }
+
+        function copyContact() {
+            const temp = document.createElement("textarea");
+            temp.value = TG_URL;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+            showToast("Контакт скопирован: " + TG_URL);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById("toast");
+            document.getElementById("toast-msg").textContent = msg;
+            el.classList.remove("opacity-0", "-translate-y-2", "pointer-events-none");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add("opacity-0", "-translate-y-2", "pointer-events-none");
+            }, 3000);
+        }
+
+        
+        // Перелистывание фото в аватаре (клик или свайп)
+        const AVATAR_PHOTOS = ["./img/avatar.webp", "./img/avatarMain.webp"];
+        let avatarIdx = 0;
+
+        function setAvatarPhoto(idx) {
+            avatarIdx = (idx + AVATAR_PHOTOS.length) % AVATAR_PHOTOS.length;
+            const img = document.getElementById("avatar-img");
+            const fallback = document.getElementById("avatar-fallback");
+            if (img) {
+                img.style.opacity = "0";
+                setTimeout(() => {
+                    img.src = AVATAR_PHOTOS[avatarIdx];
+                    img.style.display = "block";
+                    if (fallback) fallback.style.display = "none";
+                    img.style.opacity = "1";
+                }, 150);
+            }
+            AVATAR_PHOTOS.forEach((_, i) => {
+                const dot = document.getElementById(`av-dot-${i}`);
+                if (!dot) return;
+                if (i === avatarIdx) {
+                    dot.className = "w-3.5 h-1 rounded-full bg-white/90 transition-all duration-300";
+                } else {
+                    dot.className = "w-1.5 h-1 rounded-full bg-white/35 transition-all duration-300";
+                }
+            });
+        }
+
+        function initAvatarSwipe() {
+            const box = document.getElementById("avatar-box");
+            if (!box) return;
+            let startX = null;
+
+            box.addEventListener("touchstart", (e) => {
+                startX = e.touches[0].clientX;
+            }, { passive: true });
+
+            box.addEventListener("touchend", (e) => {
+                if (startX === null) return;
+                const diff = e.changedTouches[0].clientX - startX;
+                if (Math.abs(diff) > 25) {
+                    setAvatarPhoto(diff < 0 ? avatarIdx + 1 : avatarIdx - 1);
+                }
+                startX = null;
+            }, { passive: true });
+
+            box.addEventListener("click", () => {
+                setAvatarPhoto(avatarIdx + 1);
+            });
+        }
+
+        
+        // ===== МИНИ-ГАЛЕРЕЯ ВЕРТИКАЛЬНЫХ ВИДЕО (ВСТРОЕННОЕ ВОСПРОИЗВЕДЕНИЕ) =====
+        const VIDEOS = [
+            { title: "Сниппет песни Привязанность", sub: "Сниппет", src: "./video/1.mp4", poster: "./img/mne-tyazhelo.webp" },
+            { title: "Сниппет песни Скука", sub: "Сниппет", src: "./video/2.mp4", poster: "./img/otchestvodinochestvoCover.webp" },
+            { title: "мне тяжело", sub: "Тизер", src: "./video/3.mp4", poster: "./img/avatar.webp" }
+        ];
+
+        function renderVideos() {
+            const grid = document.getElementById("video-grid");
+            if (!grid) return;
+
+            grid.innerHTML = VIDEOS.map((vid, idx) => `
+                <div class="glass-panel rounded-2xl overflow-hidden relative aspect-[9/16] group border border-white/10 hover:border-white/25 transition-all bg-zinc-950">
+                    <video id="vid-player-${idx}" src="${vid.src}#t=0.5" preload="metadata" playsinline
+                           class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity duration-300"></video>
+
+                    <div id="vid-overlay-${idx}" onclick="playInlineVideo(${idx})" class="absolute inset-0 cursor-pointer flex flex-col justify-end bg-gradient-to-t from-black/90 via-black/25 to-transparent transition-opacity duration-300">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-full bg-black/60 border border-white/20 backdrop-blur-md flex items-center justify-center group-hover:scale-110 group-hover:border-[#7f9cb5] transition-all">
+                                <i data-lucide="play" class="w-5 h-5 text-white ml-0.5"></i>
+                            </div>
+                        </div>
+                        <div class="p-3 pointer-events-none">
+                            <div class="text-[10px] font-mono-code uppercase tracking-wider accent-text">${vid.sub}</div>
+                            <div class="text-xs sm:text-sm font-medium text-white truncate">${vid.title}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+
+            VIDEOS.forEach((_, idx) => {
+                const v = document.getElementById(`vid-player-${idx}`);
+                const overlay = document.getElementById(`vid-overlay-${idx}`);
+                if (!v || !overlay) return;
+
+                v.addEventListener("play", () => {
+                    // Ставим фоновый аудиоплеер на паузу
+                    if (isPlaying) {
+                        audio.pause();
+                        isPlaying = false;
+                        updatePlayerUI();
+                    }
+                    // Ставим остальные видео на паузу
+                    VIDEOS.forEach((__, otherIdx) => {
+                        if (otherIdx !== idx) {
+                            const other = document.getElementById(`vid-player-${otherIdx}`);
+                            if (other && !other.paused) other.pause();
+                        }
+                    });
+                    overlay.classList.add("opacity-0", "pointer-events-none");
+                    v.controls = true;
+                });
+
+                v.addEventListener("pause", () => {
+                    if (v.ended) {
+                        overlay.classList.remove("opacity-0", "pointer-events-none");
+                        v.controls = false;
+                    }
+                });
+
+                v.addEventListener("ended", () => {
+                    overlay.classList.remove("opacity-0", "pointer-events-none");
+                    v.controls = false;
+                });
+            });
+
+            safeCreateIcons();
+        }
+
+        function playInlineVideo(idx) {
+            const v = document.getElementById(`vid-player-${idx}`);
+            if (!v) return;
+            v.currentTime = 0;
+            v.play().catch(() => {
+                showToast("Не удалось запустить видео");
+            });
+        }
+
+
+        document.addEventListener("click", (e) => {
+            if (openReleases.size === 0) return;
+            if (!e.target.isConnected) return;
+            if (!e.target.closest("#discography-grid article")) {
+                openReleases.clear();
+                renderDiscography();
+            }
+        });
+
+        function init() {
+            renderDiscography();
+            renderVideos();
+            initAvatarSwipe();
+            resizeCanvas();
+            drawVisualizer();
+            safeCreateIcons();
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
